@@ -37,8 +37,6 @@ class SiswaController extends Controller
 
     public function show($id)
     {
-        // Jika data tidak ditemukan, findOrFail otomatis melempar ModelNotFoundException.
-        // Exception ini akan ditangkap secara otomatis oleh bootstrap/app.php milikmu.
         $siswa = Siswa::findOrFail($id);
 
         return response()->json([
