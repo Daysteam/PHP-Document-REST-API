@@ -5,6 +5,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Illuminate\Support\Str;
 
@@ -55,6 +56,26 @@ return Application::configure(basePath: dirname(__DIR__))
                         'code' => 404,
                         'message' => 'Route tidak ditemukan',
                     ], 404);
+                }
+            }
+        );
+
+        $exceptions->render(
+            function(Throwable $e, Request $request){
+                if($request->is('api/*')){
+                    Log::error('API Internal Server Error', [
+                        'exception' => get_class($e),
+                        'message'   => $e->getMessage(),
+                        'file'      => $e->getFile(),
+                        'line'      => $e->getLine(),
+                        'url'       => $request->fullUrl(),
+                        'method'    => $request->method(),
+                    ]);
+                    return response()->json([
+                        'status' => false,
+                        'code' => 500,
+                        'message' => 'Internal server error',
+                    ], 500);
                 }
             }
         );
