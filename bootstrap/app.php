@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -60,16 +61,14 @@ return Application::configure(basePath: dirname(__DIR__))
             }
         );
 
-        $exceptions->render(
-            function(Throwable $e, Request $request){
-                if($request->is('api/*')){
+        $exceptions->respond(
+            function(Response $response ,Throwable $e, Request $request){
+                if($request->is('api/*') && $response->getStatusCode() >= 500 ){
                     Log::error('API Internal Server Error', [
                         'exception' => get_class($e),
                         'message'   => $e->getMessage(),
                         'file'      => $e->getFile(),
-                        'line'      => $e->getLine(),
-                        'url'       => $request->fullUrl(),
-                        'method'    => $request->method(),
+                        'line'      => $e->getLine()
                     ]);
                     return response()->json([
                         'status' => false,
@@ -77,6 +76,8 @@ return Application::configure(basePath: dirname(__DIR__))
                         'message' => 'Internal server error',
                     ], 500);
                 }
+
+                return $response;
             }
         );
     })->create();
