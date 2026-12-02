@@ -35,7 +35,7 @@ class SiswaController extends Controller
         ], 201);
     }
 
-    public function show($id)
+    public function show(string $id)
     {
         $siswa = Siswa::findOrFail($id);
 
@@ -46,12 +46,21 @@ class SiswaController extends Controller
         ], 200);
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, string $id)
     {
+        $required = $request->isMethod('put') ? 'required' : 'sometimes';
+
+        if($request->isMethod('patch') && empty($request->all())){
+            return response()->json([
+                'success' => false,
+                'message' => 'Minimal 1 input terisi'
+            ],422);
+        }
+
         $validated = $request->validate([
-            'nama'    => 'sometimes|max:20',
-            'kelas'   => 'sometimes|max:10',
-            'jurusan' => 'sometimes|max:10',
+            'nama'    => "$required|max:20",
+            'kelas'   => "$required|max:10",
+            'jurusan' => "$required|max:10",
         ]);
 
         $siswa = Siswa::findOrFail($id);
@@ -64,7 +73,7 @@ class SiswaController extends Controller
         ], 200);
     }
 
-    public function destroy($id)
+    public function destroy(string $id)
     {
         $siswa = Siswa::findOrFail($id);
         $siswa->delete();
